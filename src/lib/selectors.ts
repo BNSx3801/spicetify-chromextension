@@ -11,8 +11,10 @@ export const SEL = {
   cover: ['[data-testid="cover-art-image"]', 'img'],
   playbackPosition: ['[data-testid="playback-position"]'],
   playbackDuration: ['[data-testid="playback-duration"]'],
-  /** Lyrics button is inserted before the first of these that exists. */
+  /** Lyrics button goes right before the first of these that exists (Spotify's mic appears only while playing). */
   extraControls: ['[data-testid="lyrics-button"]', '[data-testid="control-button-queue"]'],
+  /** Marks the right-hand controls row: its nearest ancestor holding this is where our button lives. */
+  volume: ['[data-testid="volume-bar"]'],
 } as const;
 
 export function $(sels: readonly string[], root: ParentNode = document): HTMLElement | null {

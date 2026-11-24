@@ -90,7 +90,7 @@ export class LyricsFeature {
         if (this.barRaf) return;
         this.barRaf = requestAnimationFrame(() => {
           this.barRaf = 0;
-          if (!this.btn?.isConnected || this.btn.classList.contains('spl-lyrics-btn--floating')) this.ensureButton();
+          this.ensureButton();
         });
       });
       this.barObs.observe(bar, { childList: true, subtree: true });
@@ -105,10 +105,13 @@ export class LyricsFeature {
       this.btn.innerHTML = LYRICS_ICON;
       this.btn.addEventListener('click', () => this.toggle());
     }
-    const anchor = $(SEL.extraControls);
-    if (anchor?.parentElement) {
+    const slot = findSlot();
+    if (slot) {
       this.btn.classList.remove('spl-lyrics-btn--floating');
-      if (this.btn.nextElementSibling !== anchor) anchor.parentElement.insertBefore(this.btn, anchor);
+      // No-op when already in place, so the observer can call this freely without looping.
+      if (this.btn.parentElement !== slot.row || this.btn.nextElementSibling !== slot.before) {
+        slot.row.insertBefore(this.btn, slot.before);
+      }
     } else if (!this.btn.isConnected) {
       this.btn.classList.add('spl-lyrics-btn--floating');
       document.body.append(this.btn);
@@ -277,6 +280,22 @@ function findLine(lines: { startMs: number }[], pos: number): number {
     } else hi = mid - 1;
   }
   return ans;
+}
+
+/**
+ * Where the button goes: as a direct child of the right-hand controls row, before the item
+ * that holds the mic (or queue) button. Never inside Spotify's per-button wrappers, which
+ * React re-renders and which may be sized for a single button.
+ */
+function findSlot(): { row: HTMLElement; before: HTMLElement } | null {
+  const anchor = $(SEL.extraControls);
+  if (!anchor) return null;
+  let row = anchor.parentElement;
+  while (row && !$(SEL.volume, row)) row = row.parentElement;
+  if (!row) return null;
+  let before: HTMLElement = anchor;
+  while (before.parentElement && before.parentElement !== row) before = before.parentElement;
+  return before.parentElement === row ? { row, before } : null;
 }
 
 function waitForBar(): Promise<HTMLElement | null> {
