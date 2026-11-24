@@ -33,6 +33,7 @@ export function startBridge() {
         break;
     }
   });
+  sendToPage({ type: 'hello' });
 }
 
 export function sendToPage(msg: ContentMessage) {

@@ -8,6 +8,6 @@ export type PageMessage =
   | { type: 'pos'; positionMs: number; playing: boolean; rate: number }
   | { type: 'pos-none' };
 
-export type ContentMessage = { type: 'pos-sub'; on: boolean };
+export type ContentMessage = { type: 'pos-sub'; on: boolean } | { type: 'hello' };
 
 export type BackgroundRequest = { type: 'lrclib'; endpoint: 'get' | 'search'; params: Record<string, string> };

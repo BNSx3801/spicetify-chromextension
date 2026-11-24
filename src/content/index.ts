@@ -4,10 +4,15 @@ import { loadSettings, onSettingsChanged, type Settings } from '../lib/settings'
 import { applyTheme } from '../features/theme';
 import { LyricsFeature } from '../features/lyrics';
 
+const lyrics = new LyricsFeature();
+
+// After an extension reload, the previous copy of this script may still be alive in the tab.
+// Tell it to remove its UI (announce first, then listen, so we don't hear ourselves).
+document.dispatchEvent(new CustomEvent('spl:takeover'));
+document.addEventListener('spl:takeover', () => lyrics.disable(), { once: true });
+
 // Start listening immediately so the first token the page sends is not missed.
 startBridge();
-
-const lyrics = new LyricsFeature();
 
 function apply(s: Settings) {
   applyTheme(s);
