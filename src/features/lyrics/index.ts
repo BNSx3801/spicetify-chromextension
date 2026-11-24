@@ -1,9 +1,8 @@
 import type { Settings } from '../../lib/settings';
 import { SEL, $ } from '../../lib/selectors';
 import { h, injectStyle, removeStyle, waitFor } from '../../lib/ui';
-import { api, getTrack, type Track } from '../../lib/spotify';
 import { PositionTracker } from './position';
-import { TrackWatcher } from './trackWatcher';
+import { TrackWatcher, type NowPlaying } from './trackWatcher';
 import { loadLyrics, type Lyrics } from './sources';
 import css from './lyrics.css';
 
@@ -25,7 +24,7 @@ export class LyricsFeature {
   private tracker: PositionTracker | null = null;
   private watcher: TrackWatcher | null = null;
   private lyrics: Lyrics | null = null;
-  private currentTrack: Track | null = null;
+  private currentTrack: NowPlaying | null = null;
   private lineEls: HTMLElement[] = [];
   private active = -2;
   private timer = 0;
@@ -121,7 +120,6 @@ export class LyricsFeature {
     this.linesEl = h('div', { class: 'spl-lyrics__lines' });
     this.statusEl = h('div', { class: 'spl-lyrics__status' });
     this.viewport = h('div', { class: 'spl-lyrics__viewport' }, [this.linesEl, this.statusEl]);
-    this.linesEl.addEventListener('click', (e) => this.onLineClick(e));
     this.panel = h('div', { class: 'spl-lyrics' }, [
       this.art,
       h('div', { class: 'spl-lyrics__head' }, [this.titleEl, this.srcEl, close]),
@@ -134,7 +132,7 @@ export class LyricsFeature {
 
     this.tracker = new PositionTracker(() => this.schedule());
     this.tracker.start();
-    this.watcher = new TrackWatcher((id) => void this.loadTrack(id));
+    this.watcher = new TrackWatcher((np) => void this.loadTrack(np));
     this.watcher.start();
     document.addEventListener('visibilitychange', this.onVisibility);
   }
@@ -155,27 +153,23 @@ export class LyricsFeature {
     this.btn?.setAttribute('aria-pressed', 'false');
   }
 
-  private async loadTrack(id: string | null) {
+  private async loadTrack(np: NowPlaying | null) {
     const seq = ++this.loadSeq;
     this.lyrics = null;
     this.lineEls = [];
     this.linesEl.replaceChildren();
     this.srcEl.textContent = '';
-    if (!id) {
+    this.currentTrack = np;
+    if (!np) {
+      this.titleEl.replaceChildren();
       this.setStatus('Nothing playing');
       return;
     }
+    this.titleEl.replaceChildren(h('b', { textContent: np.title }), h('span', { textContent: np.artist }));
+    this.applyBackground(np);
     this.setStatus('Loading lyrics…');
     try {
-      const track = await getTrack(id);
-      if (seq !== this.loadSeq) return;
-      this.currentTrack = track;
-      this.titleEl.replaceChildren(
-        h('b', { textContent: track.name }),
-        h('span', { textContent: track.artists?.map((a) => a.name).join(', ') ?? '' }),
-      );
-      this.applyBackground(track);
-      const lyrics = await loadLyrics(track);
+      const lyrics = await loadLyrics(np);
       if (seq !== this.loadSeq) return;
       if (!lyrics) return this.setStatus('No lyrics found for this track');
       this.lyrics = lyrics;
@@ -193,9 +187,9 @@ export class LyricsFeature {
     this.statusEl.hidden = !text;
   }
 
-  private applyBackground(track: Track) {
+  private applyBackground(track: NowPlaying) {
     if (!this.panel) return;
-    const img = track.album?.images?.slice().sort((a, b) => (a.width ?? 0) - (b.width ?? 0))[0]?.url;
+    const img = track.coverUrl;
     const useArt = this.settings.lyricsBackground === 'art' && !this.settings.lowPower;
     this.art.style.backgroundImage = useArt && img ? `url("${img}")` : '';
     this.art.hidden = !useArt;
@@ -260,12 +254,6 @@ export class LyricsFeature {
     }
   }
 
-  private onLineClick(e: MouseEvent) {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('.spl-lyrics__line');
-    if (!el || !this.lyrics?.synced) return;
-    const line = this.lyrics.lines[Number(el.dataset.i)];
-    if (line) void api(`/me/player/seek?position_ms=${line.startMs}`, { method: 'PUT' }).catch(() => {});
-  }
 }
 
 function findLine(lines: { startMs: number }[], pos: number): number {

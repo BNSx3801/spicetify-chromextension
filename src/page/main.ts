@@ -1,6 +1,6 @@
 // Runs in the page's MAIN world at document_start.
 // Observes (never modifies) the web player's own requests to pick up its access token,
-// reports SPA route changes, and reports playback position anchors on demand.
+// and reports playback position anchors on demand.
 import { PAGE_TAG, CONTENT_TAG, type PageMessage, type ContentMessage } from '../lib/protocol';
 
 function post(msg: PageMessage) {
@@ -76,25 +76,6 @@ XMLHttpRequest.prototype.setRequestHeader = function (this: XMLHttpRequest, name
   return origSetHeader.call(this, name, value);
 };
 
-// ---------- route changes ----------
-let lastPath = location.pathname + location.search;
-function checkRoute() {
-  const p = location.pathname + location.search;
-  if (p !== lastPath) {
-    lastPath = p;
-    post({ type: 'route', path: location.pathname });
-  }
-}
-for (const fn of ['pushState', 'replaceState'] as const) {
-  const orig = history[fn];
-  history[fn] = function (this: History, ...args: Parameters<History['pushState']>) {
-    const r = orig.apply(this, args);
-    checkRoute();
-    return r;
-  };
-}
-window.addEventListener('popstate', checkRoute);
-
 // ---------- playback position (only while subscribed) ----------
 let posSubscribed = false;
 let activeMedia: HTMLMediaElement | null = null;
@@ -137,9 +118,5 @@ window.addEventListener('message', (e: MessageEvent) => {
     posSubscribed = msg.on;
     if (posSubscribed && activeMedia) reportPos(activeMedia);
     else if (posSubscribed) post({ type: 'pos-none' });
-  } else if (msg.type === 'navigate') {
-    // Navigate inside the SPA without a full reload.
-    history.pushState({}, '', msg.path);
-    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
   }
 });

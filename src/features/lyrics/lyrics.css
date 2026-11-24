@@ -42,13 +42,12 @@
 .spl-lyrics--lowpower .spl-lyrics__lines { transition-duration: .2s; }
 .spl-lyrics__line {
   font-size: clamp(22px, 3.2vw, 40px); font-weight: 800; line-height: 1.25;
-  margin: 0 0 .55em; opacity: .35; cursor: pointer; transition: opacity .25s;
+  margin: 0 0 .55em; opacity: .35; transition: opacity .25s;
 }
-.spl-lyrics__line:hover { opacity: .7; }
 .spl-lyrics__line--past { opacity: .5; }
 .spl-lyrics__line--active { opacity: 1; }
 .spl-lyrics__line--gap { min-height: 1em; }
-.spl-lyrics__viewport--scroll .spl-lyrics__line { opacity: .9; cursor: default; padding: 0; }
+.spl-lyrics__viewport--scroll .spl-lyrics__line { opacity: .9; padding: 0; }
 .spl-lyrics__status {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 18px; opacity: .7; pointer-events: none; text-align: center; padding: 24px;

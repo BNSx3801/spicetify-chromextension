@@ -1,7 +1,6 @@
 export interface Settings {
   theme: boolean;
   lyrics: boolean;
-  sort: boolean;
   /** Disables blur/backdrop effects, Spotify Canvas videos and lyric background art. */
   lowPower: boolean;
   /** Paste of a Spicetify theme's color.ini (optional). */
@@ -17,7 +16,6 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   theme: true,
   lyrics: true,
-  sort: true,
   lowPower: false,
   colorIni: '',
   colorScheme: '',

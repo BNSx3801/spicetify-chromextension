@@ -9,7 +9,6 @@ const auth = {
   spclientHost: 'spclient.wg.spotify.com',
 };
 let tokenWaiters: Array<(t: string) => void> = [];
-const routeListeners = new Set<Listener<string>>();
 const posListeners = new Set<Listener<Extract<PageMessage, { type: 'pos' | 'pos-none' }>>>();
 
 export function startBridge() {
@@ -27,9 +26,6 @@ export function startBridge() {
         break;
       case 'spclient':
         auth.spclientHost = msg.host;
-        break;
-      case 'route':
-        routeListeners.forEach((l) => l(msg.path));
         break;
       case 'pos':
       case 'pos-none':
@@ -57,11 +53,6 @@ export function getToken(timeoutMs = 20000): Promise<string> {
 
 export function getAuthExtras() {
   return { clientToken: auth.clientToken, spclientHost: auth.spclientHost };
-}
-
-export function onRoute(cb: Listener<string>) {
-  routeListeners.add(cb);
-  return () => routeListeners.delete(cb);
 }
 
 export function onPos(cb: Listener<Extract<PageMessage, { type: 'pos' | 'pos-none' }>>) {

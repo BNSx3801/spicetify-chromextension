@@ -5,12 +5,9 @@ export type PageMessage =
   | { type: 'auth'; token: string }
   | { type: 'client-token'; clientToken: string }
   | { type: 'spclient'; host: string }
-  | { type: 'route'; path: string }
   | { type: 'pos'; positionMs: number; playing: boolean; rate: number }
   | { type: 'pos-none' };
 
-export type ContentMessage =
-  | { type: 'pos-sub'; on: boolean }
-  | { type: 'navigate'; path: string };
+export type ContentMessage = { type: 'pos-sub'; on: boolean };
 
-export type BackgroundRequest = { type: 'lrclib'; params: Record<string, string> };
+export type BackgroundRequest = { type: 'lrclib'; endpoint: 'get' | 'search'; params: Record<string, string> };

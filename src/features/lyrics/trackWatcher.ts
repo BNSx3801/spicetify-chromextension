@@ -1,64 +1,86 @@
-// Detects the currently playing track id from the now-playing bar, only while active.
-import { SEL, $ } from '../../lib/selectors';
-import { api } from '../../lib/spotify';
+// Reads the current track from the now-playing bar (no Web API: the web player's token is
+// rate-limited there). Runs only while the lyrics panel is open.
+import { SEL, $, parseClock } from '../../lib/selectors';
+
+export interface NowPlaying {
+  /** Spotify track id when the markup exposes one (enables Spotify's own lyrics). */
+  id: string | null;
+  title: string;
+  artist: string;
+  durationMs: number | null;
+  coverUrl: string | null;
+}
 
 const TRACK_RE = /(?:spotify:track:|\/track\/)([A-Za-z0-9]{22})/;
 
-function readFromDom(): string | null {
-  for (const a of document.querySelectorAll<HTMLAnchorElement>(SEL.nowPlayingLinks)) {
+export function readNowPlaying(): NowPlaying | null {
+  const widget = $(SEL.nowPlayingWidget);
+  const bar = $(SEL.nowPlayingBar);
+  const root = widget ?? bar;
+  if (!root) return null;
+  const title = $(SEL.title, root)?.textContent?.trim() ?? '';
+  if (!title) return null;
+
+  let id: string | null = null;
+  for (const a of root.querySelectorAll<HTMLAnchorElement>('a[href]')) {
     const m = decodeURIComponent(a.getAttribute('href') ?? '').match(TRACK_RE);
-    if (m) return m[1];
+    if (m) {
+      id = m[1];
+      break;
+    }
   }
-  return null;
+  const img = $(SEL.cover, root) as HTMLImageElement | null;
+  return {
+    id,
+    title,
+    artist: $(SEL.artist, root)?.textContent?.trim() ?? '',
+    durationMs: parseClock($(SEL.playbackDuration)?.textContent),
+    coverUrl: img?.currentSrc || img?.src || null,
+  };
 }
 
-async function readFromApi(): Promise<string | null> {
-  const res = await api<{ item?: { id?: string } } | undefined>('/me/player/currently-playing').catch(() => undefined);
-  return res?.item?.id ?? null;
-}
+const keyOf = (np: NowPlaying | null) => (np ? np.id ?? `${np.title}\u0000${np.artist}` : '');
 
 export class TrackWatcher {
   private obs: MutationObserver | null = null;
-  private current: string | null = null;
-  private titleKey = '';
+  private key = '\u0001';
   private raf = 0;
+  private retry = 0;
 
-  constructor(private onChange: (id: string | null) => void) {}
+  constructor(private onChange: (np: NowPlaying | null) => void) {}
 
   start() {
-    const target = $(SEL.nowPlayingWidget) ?? $(SEL.nowPlayingBar) ?? document.body;
+    const target = $(SEL.nowPlayingBar) ?? document.body;
     this.obs = new MutationObserver(() => {
       if (this.raf) return;
       this.raf = requestAnimationFrame(() => {
         this.raf = 0;
-        void this.check();
+        this.check();
       });
     });
-    // The widget subtree is small (cover, title, artist) so this fires only on track changes.
-    this.obs.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'src'] });
-    void this.check(true);
+    // Fires about once a second (the position text) plus on track changes; each check is a few querySelectors.
+    this.obs.observe(target, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'src'] });
+    this.check();
   }
 
   stop() {
     this.obs?.disconnect();
     cancelAnimationFrame(this.raf);
-    this.current = null;
-    this.titleKey = '';
+    clearTimeout(this.retry);
+    this.key = '\u0001';
   }
 
-  private async check(force = false) {
-    const domId = readFromDom();
-    let id = domId;
-    if (!id) {
-      // No id in the markup: fall back to the API, but only when the visible title changes.
-      const key = $(SEL.nowPlayingWidget)?.textContent ?? '';
-      if (!force && key === this.titleKey) return;
-      this.titleKey = key;
-      id = await readFromApi();
-    }
-    if (id !== this.current || force) {
-      this.current = id;
-      this.onChange(id);
+  private check() {
+    const np = readNowPlaying();
+    const key = keyOf(np);
+    if (key === this.key) return;
+    this.key = key;
+    // Duration text often updates a beat after the title; give it a moment for LRCLIB matching.
+    clearTimeout(this.retry);
+    if (np && np.durationMs == null) {
+      this.retry = window.setTimeout(() => this.onChange(readNowPlaying() ?? np), 800);
+    } else {
+      this.onChange(np);
     }
   }
 }

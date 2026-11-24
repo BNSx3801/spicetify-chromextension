@@ -3,16 +3,9 @@
 // Fallback: the 1-second-resolution position text in the now-playing bar, used when no media
 // element is visible or when the media time disagrees with the UI (e.g. preloaded elements).
 import { onPos, sendToPage } from '../../lib/bridge';
-import { SEL, $ } from '../../lib/selectors';
+import { SEL, $, parseClock } from '../../lib/selectors';
 
 interface Anchor { pos: number; at: number; playing: boolean; rate: number }
-
-function parseClock(text: string | null | undefined): number | null {
-  if (!text) return null;
-  const parts = text.trim().split(':').map(Number);
-  if (parts.some(isNaN)) return null;
-  return parts.reduce((acc, n) => acc * 60 + n, 0) * 1000;
-}
 
 export class PositionTracker {
   private media: Anchor | null = null;
