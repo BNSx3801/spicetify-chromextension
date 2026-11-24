@@ -1,10 +1,16 @@
 .spl-lyrics-btn {
   background: none; border: 0; color: var(--text-subdued, #b3b3b3); cursor: pointer;
   width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 50%; font: 700 11px/1 var(--encore-body-font-stack, sans-serif); letter-spacing: .02em;
+  border-radius: 50%; position: relative; flex: none;
 }
+.spl-lyrics-btn svg { pointer-events: none; }
 .spl-lyrics-btn:hover { color: var(--text-base, #fff); }
 .spl-lyrics-btn[aria-pressed="true"] { color: var(--text-bright-accent, #1ed760); }
+/* Same active-dot cue Spotify uses under toggled controls. */
+.spl-lyrics-btn[aria-pressed="true"]::after {
+  content: ''; position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 50%; background: currentColor;
+}
 .spl-lyrics-btn--floating {
   position: fixed; right: 16px; bottom: 100px; z-index: 9998; width: 40px; height: 40px;
   background: var(--background-elevated-base, #282828); box-shadow: 0 4px 12px rgba(0,0,0,.4);

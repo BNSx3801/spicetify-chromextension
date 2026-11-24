@@ -6,7 +6,7 @@ parts of a Spicetify setup that matter to me, without patching the desktop app:
 | Desktop Spicetify | Here |
 | --- | --- |
 | Theme (`color.ini` / `user.css`) | Paste them in the options page; colors are mapped onto the web player's design tokens |
-| Spicy Lyrics | **LRC** button in the player bar (or `Alt+L`): line-synced lyrics from Spotify, falling back to LRCLIB |
+| Spicy Lyrics | lyrics button (speech-bubble icon, right side of the player bar) or **⌥ Option + L** (Alt + L on Windows/Linux): line-synced lyrics from Spotify, falling back to LRCLIB |
 | Sort-Play | Not yet (see Limits) |
 
 ## Why it is cheaper

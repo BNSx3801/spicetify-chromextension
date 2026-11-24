@@ -6,6 +6,15 @@ import { TrackWatcher, type NowPlaying } from './trackWatcher';
 import { loadLyrics, type Lyrics } from './sources';
 import css from './lyrics.css';
 
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+/** Shortcut uses the physical L key (e.code), so ⌥L works on Mac even though it types "¬". */
+const SHORTCUT_LABEL = IS_MAC ? '⌥ Option + L' : 'Alt + L';
+// Speech bubble with text lines: a static, self-drawn icon.
+const LYRICS_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">' +
+  '<path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v8A1.5 1.5 0 0 0 2.5 12H4v3l3.6-3h5.9A1.5 1.5 0 0 0 15 10.5v-8A1.5 1.5 0 0 0 13.5 1h-11zm0 1.25h11c.14 0 .25.11.25.25v8c0 .14-.11.25-.25.25H7.15L5.25 12.3v-1.55H2.5a.25.25 0 0 1-.25-.25v-8c0-.14.11-.25.25-.25z"/>' +
+  '<path d="M4 4.5h8v1.25H4zM4 7h5.5v1.25H4z"/></svg>';
+
 export class LyricsFeature {
   private settings!: Settings;
   private enabled = false;
@@ -90,8 +99,10 @@ export class LyricsFeature {
 
   private ensureButton() {
     if (!this.btn) {
-      this.btn = h('button', { class: 'spl-lyrics-btn', title: 'Lyrics (Alt+L)', textContent: 'LRC', type: 'button' });
+      this.btn = h('button', { class: 'spl-lyrics-btn', title: `Synced lyrics (${SHORTCUT_LABEL})`, type: 'button' });
+      this.btn.setAttribute('aria-label', 'Synced lyrics');
       this.btn.setAttribute('aria-pressed', 'false');
+      this.btn.innerHTML = LYRICS_ICON;
       this.btn.addEventListener('click', () => this.toggle());
     }
     const anchor = $(SEL.extraControls);
