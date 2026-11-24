@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Spicetify Lite settings</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font: 14px/1.5 system-ui, sans-serif; background: #121212; color: #fff; max-width: 760px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { color: #b3b3b3; margin: 0 0 24px; }
+  fieldset { border: 1px solid #333; border-radius: 8px; padding: 12px 16px 16px; margin: 0 0 16px; }
+  legend { padding: 0 6px; font-weight: 700; }
+  label.row { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+  label.row small { display: block; color: #b3b3b3; }
+  textarea, input[type=text], select { width: 100%; box-sizing: border-box; background: #1e1e1e; color: #fff; border: 1px solid #3e3e3e; border-radius: 6px; padding: 8px; font: 12px/1.4 ui-monospace, monospace; }
+  textarea { min-height: 140px; resize: vertical; }
+  .field { margin: 10px 0; }
+  .field > span { display: block; margin-bottom: 4px; color: #b3b3b3; }
+  button { background: #1ed760; color: #000; border: 0; border-radius: 999px; padding: 10px 24px; font-weight: 700; cursor: pointer; }
+  #status { margin-left: 12px; color: #1ed760; }
+</style>
+</head>
+<body>
+  <h1>Spicetify Lite</h1>
+  <p class="sub">Settings apply live to open Spotify Web tabs.</p>
+
+  <fieldset>
+    <legend>Features</legend>
+    <label class="row"><input type="checkbox" id="theme" /> <span>Theme<small>Applies the colors / CSS below.</small></span></label>
+    <label class="row"><input type="checkbox" id="lyrics" /> <span>Lyrics panel<small>Adds an "LRC" button to the player bar (shortcut Alt+L).</small></span></label>
+    <label class="row"><input type="checkbox" id="sort" /> <span>Playlist sort<small>Adds a "Sort" button to playlists and Liked Songs; creates a sorted copy.</small></span></label>
+    <label class="row"><input type="checkbox" id="lowPower" /> <span>Low-power mode<small>Removes blur effects, hides Canvas videos, uses a plain lyrics background.</small></span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Lyrics</legend>
+    <div class="field">
+      <span>Background</span>
+      <select id="lyricsBackground">
+        <option value="solid">Solid color from album art (cheapest)</option>
+        <option value="art">Blurred album art (static)</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Theme</legend>
+    <div class="field">
+      <span>color.ini (paste from any Spicetify theme; optional)</span>
+      <textarea id="colorIni" spellcheck="false" placeholder="[Base]&#10;text = FFFFFF&#10;subtext = B3B3B3&#10;main = 121212&#10;sidebar = 000000&#10;player = 181818&#10;card = 1E1E1E&#10;highlight = 2A2A2A&#10;button = 1ED760"></textarea>
+    </div>
+    <div class="field">
+      <span>Color scheme (section name in color.ini; blank = first)</span>
+      <input type="text" id="colorScheme" spellcheck="false" />
+    </div>
+    <div class="field">
+      <span>Custom CSS (a theme's user.css or your own snippets; optional)</span>
+      <textarea id="userCss" spellcheck="false"></textarea>
+    </div>
+  </fieldset>
+
+  <button id="save">Save</button><span id="status"></span>
+  <script src="options.js"></script>
+</body>
+</html>
